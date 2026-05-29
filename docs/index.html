@@ -5,48 +5,65 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MonoFlick — 左手の iPhone だけで PC に文字入力</title>
 <meta name="description" content="右手がふさがった PC 作業中に、左手の iPhone だけで PC のフォアグラウンドアプリへ文字入力するためのツール。iOS + macOS コンパニオン構成、解析・広告ゼロ。">
-<meta name="theme-color" content="#0a84ff">
+<meta name="theme-color" content="#7398A9">
 <meta property="og:title" content="MonoFlick">
 <meta property="og:description" content="左手の iPhone だけで PC に文字入力。iOS + macOS コンパニオン構成。">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <style>
+  /* Palette derived from MonoFlick app icon (tmp/monoflick_icon/icon_master.svg):
+     background gradient #7A98A9 → #68889C, orange #E6781E, green #10B981. */
   :root {
-    --bg: #ffffff;
-    --bg-soft: #f7f7f9;
-    --fg: #1a1a1a;
-    --muted: #6a6a6a;
-    --border: #e3e3e6;
-    --accent: #0a84ff;
-    --accent-soft: rgba(10, 132, 255, 0.08);
-    --card: #ffffff;
-    --shadow: 0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.04);
+    --bg-start: #7A98A9;
+    --bg-end: #68889C;
+    --bg-solid: #7398A9;
+    --on-bg: #ffffff;
+    --on-bg-muted: rgba(255, 255, 255, 0.78);
+    --border: rgba(255, 255, 255, 0.18);
+    --accent: #E6781E;
+    --accent-hover: #D26910;
+    --accent-soft: rgba(230, 120, 30, 0.22);
+    --accent-2: #10B981;
+    --accent-2-hover: #0E9F71;
+    --card-bg: #ffffff;
+    --card-fg: #1a1a1a;
+    --card-muted: #6a6a6a;
+    --card-border: rgba(0, 0, 0, 0.06);
+    --shadow: 0 1px 2px rgba(0,0,0,0.08), 0 16px 40px rgba(0,0,0,0.18);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #14151a;
-      --bg-soft: #1c1d22;
-      --fg: #f0f0f3;
-      --muted: #9a9aa1;
-      --border: #2a2b31;
-      --accent: #4ca5ff;
-      --accent-soft: rgba(76, 165, 255, 0.12);
-      --card: #1c1d22;
-      --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 8px 24px rgba(0,0,0,0.25);
+      --bg-start: #3d4d58;
+      --bg-end: #2d3a44;
+      --bg-solid: #3a4a55;
+      --on-bg: #f0f0f3;
+      --on-bg-muted: rgba(240, 240, 243, 0.72);
+      --border: rgba(255, 255, 255, 0.1);
+      --accent: #FF8A3D;
+      --accent-hover: #FF7A1E;
+      --accent-soft: rgba(255, 138, 61, 0.18);
+      --accent-2: #34D399;
+      --accent-2-hover: #1FB87F;
+      --card-bg: #1f2026;
+      --card-fg: #f0f0f3;
+      --card-muted: #9a9aa1;
+      --card-border: rgba(255, 255, 255, 0.06);
+      --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 12px 32px rgba(0,0,0,0.35);
     }
   }
   * { box-sizing: border-box; }
   html, body {
     margin: 0;
     padding: 0;
-    background: var(--bg);
-    color: var(--fg);
+    background: linear-gradient(180deg, var(--bg-start) 0%, var(--bg-end) 100%);
+    background-attachment: fixed;
+    color: var(--on-bg);
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Segoe UI", Roboto, sans-serif;
     line-height: 1.7;
     -webkit-font-smoothing: antialiased;
   }
   a {
-    color: var(--accent);
+    color: var(--on-bg);
     text-decoration: none;
   }
   a:hover { text-decoration: underline; }
@@ -59,12 +76,12 @@
   /* ===== Nav ===== */
   .nav {
     border-bottom: 1px solid var(--border);
-    background: var(--bg);
+    background: rgba(115, 152, 169, 0.78);
     position: sticky;
     top: 0;
     z-index: 10;
-    backdrop-filter: saturate(180%) blur(10px);
-    -webkit-backdrop-filter: saturate(180%) blur(10px);
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
   }
   .nav-inner {
     max-width: 1040px;
@@ -78,13 +95,13 @@
   .nav-brand {
     font-weight: 700;
     letter-spacing: -0.01em;
-    color: var(--fg);
+    color: var(--on-bg);
   }
   .nav-links a {
     margin-left: 20px;
-    color: var(--muted);
+    color: var(--on-bg-muted);
   }
-  .nav-links a:hover { color: var(--fg); }
+  .nav-links a:hover { color: var(--on-bg); text-decoration: none; }
 
   /* ===== Container ===== */
   .wrap {
@@ -114,7 +131,7 @@
   }
   .hero-text .lead {
     font-size: 1.15rem;
-    color: var(--muted);
+    color: var(--on-bg-muted);
     margin: 0 0 28px;
   }
   .badge {
@@ -140,16 +157,24 @@
     font-size: 0.95rem;
     font-weight: 600;
     border: 1px solid var(--border);
-    color: var(--fg);
-    background: var(--card);
-    transition: transform 0.06s ease, box-shadow 0.15s ease;
+    color: var(--on-bg);
+    background: rgba(255, 255, 255, 0.08);
+    transition: transform 0.06s ease, box-shadow 0.15s ease, background 0.15s ease;
   }
-  .btn:hover { text-decoration: none; box-shadow: var(--shadow); }
+  .btn:hover {
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.16);
+    box-shadow: var(--shadow);
+  }
   .btn:active { transform: translateY(1px); }
   .btn.primary {
     background: var(--accent);
     color: #fff;
     border-color: var(--accent);
+  }
+  .btn.primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
   }
   .hero-img {
     text-align: center;
@@ -177,9 +202,10 @@
     font-size: 2rem;
     margin: 0 0 8px;
     letter-spacing: -0.02em;
+    color: var(--on-bg);
   }
   .section-head p {
-    color: var(--muted);
+    color: var(--on-bg-muted);
     margin: 0;
   }
 
@@ -190,12 +216,13 @@
     gap: 24px;
   }
   .card {
-    background: var(--card);
-    border: 1px solid var(--border);
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
     border-radius: 16px;
     padding: 28px 24px;
     box-shadow: var(--shadow);
     text-align: center;
+    color: var(--card-fg);
   }
   .card img {
     margin: 0 auto 16px;
@@ -207,10 +234,11 @@
     margin: 0 0 8px;
     font-size: 1.1rem;
     letter-spacing: -0.01em;
+    color: var(--card-fg);
   }
   .card p {
     margin: 0;
-    color: var(--muted);
+    color: var(--card-muted);
     font-size: 0.95rem;
   }
 
@@ -226,38 +254,54 @@
     font-size: 1.8rem;
     margin: 0 0 16px;
     letter-spacing: -0.02em;
+    color: var(--on-bg);
   }
   .connect ul {
     padding-left: 1.2em;
     margin: 0 0 16px;
+    color: var(--on-bg);
   }
   .connect li { margin: 6px 0; }
   .connect .note {
-    color: var(--muted);
+    color: var(--on-bg-muted);
     font-size: 0.9rem;
   }
 
   /* ===== Privacy ===== */
   .privacy {
-    background: var(--bg-soft);
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
     border-radius: 20px;
     padding: 48px 40px;
     display: grid;
     grid-template-columns: 200px 1fr;
     gap: 40px;
     align-items: center;
+    box-shadow: var(--shadow);
+    color: var(--card-fg);
   }
   .privacy img { max-width: 200px; margin: 0 auto; }
   .privacy h2 {
     font-size: 1.8rem;
     margin: 0 0 12px;
     letter-spacing: -0.02em;
+    color: var(--card-fg);
   }
   .privacy ul {
     padding-left: 1.2em;
     margin: 0 0 16px;
+    color: var(--card-fg);
   }
   .privacy li { margin: 4px 0; }
+  .privacy .btn {
+    background: var(--accent-2);
+    color: #ffffff;
+    border-color: var(--accent-2);
+  }
+  .privacy .btn:hover {
+    background: var(--accent-2-hover);
+    border-color: var(--accent-2-hover);
+  }
 
   /* ===== Requirements ===== */
   .req {
@@ -267,10 +311,10 @@
     max-width: 640px;
     margin: 0 auto;
   }
-  .req .card { padding: 24px; }
+  .req .card { padding: 24px; text-align: left; }
   .req .card .label {
     font-size: 0.8rem;
-    color: var(--muted);
+    color: var(--card-muted);
     text-transform: uppercase;
     letter-spacing: 0.1em;
     margin-bottom: 4px;
@@ -278,32 +322,35 @@
   .req .card .value {
     font-size: 1.2rem;
     font-weight: 700;
+    color: var(--card-fg);
   }
 
   /* ===== English summary ===== */
   .en-summary {
     text-align: center;
-    color: var(--muted);
+    color: var(--on-bg-muted);
     font-size: 0.95rem;
     max-width: 640px;
     margin: 0 auto;
   }
   .en-summary h2 {
-    color: var(--fg);
+    color: var(--on-bg);
     font-size: 1.4rem;
     margin: 0 0 12px;
     letter-spacing: -0.01em;
   }
+  .en-summary a { color: var(--on-bg); text-decoration: underline; }
 
   /* ===== Footer ===== */
   footer {
     border-top: 1px solid var(--border);
     padding: 32px 24px;
     text-align: center;
-    color: var(--muted);
+    color: var(--on-bg-muted);
     font-size: 0.85rem;
   }
-  footer a { color: var(--muted); }
+  footer a { color: var(--on-bg-muted); text-decoration: underline; }
+  footer a:hover { color: var(--on-bg); }
   footer .credit {
     margin-top: 8px;
     font-size: 0.8rem;
