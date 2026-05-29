@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MonoFlick — 左手の iPhone だけで PC に文字入力</title>
+<meta name="description" content="右手がふさがった PC 作業中に、左手の iPhone だけで PC のフォアグラウンドアプリへ文字入力するためのツール。">
+<meta name="theme-color" content="#0a84ff">
+<meta property="og:title" content="MonoFlick">
+<meta property="og:description" content="左手の iPhone だけで PC に文字入力。iOS + macOS コンパニオン構成。">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1a1a1a;
+    --muted: #6a6a6a;
+    --border: #e3e3e6;
+    --accent: #0a84ff;
+    --card: #f7f7f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14151a;
+      --fg: #f0f0f3;
+      --muted: #9a9aa1;
+      --border: #2a2b31;
+      --accent: #4ca5ff;
+      --card: #1c1d22;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 56px 24px 80px;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  h1 {
+    font-size: 2.4rem;
+    margin: 0 0 8px;
+    letter-spacing: -0.02em;
+  }
+  .tagline {
+    color: var(--muted);
+    font-size: 1.05rem;
+    margin: 0;
+  }
+  h2 {
+    font-size: 1.3rem;
+    margin: 40px 0 12px;
+    letter-spacing: -0.01em;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  p { margin: 0 0 14px; }
+  ul {
+    padding-left: 1.4em;
+    margin: 0 0 14px;
+  }
+  li { margin: 4px 0; }
+  a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  a:hover { text-decoration: underline; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin: 12px 0;
+  }
+  .card h3 {
+    margin: 0 0 6px;
+    font-size: 1rem;
+  }
+  .card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .links a {
+    display: inline-block;
+    padding: 10px 18px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+  }
+  .links a.primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+  }
+  .lang-divider {
+    margin: 64px 0 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+  }
+  .lang-divider::before,
+  .lang-divider::after {
+    content: "";
+    display: inline-block;
+    width: 60px;
+    height: 1px;
+    background: var(--border);
+    vertical-align: middle;
+    margin: 0 12px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>MonoFlick</h1>
+  <p class="tagline">左手の iPhone だけで PC に文字入力</p>
+</header>
+
+<section lang="ja">
+  <p>
+    <strong>MonoFlick</strong> は、右手がふさがった PC 作業中に、左手の iPhone だけで PC のフォアグラウンドアプリへ文字入力するためのツールです。iOS アプリと Mac コンパニオンアプリの 2 つで構成されます。
+  </p>
+
+  <h2>主な機能</h2>
+
+  <div class="card">
+    <h3>片手フリック入力</h3>
+    <p>iPhone を左手で持ったまま、親指 1 本で日本語入力できるよう調整したフリックキーボード。</p>
+  </div>
+
+  <div class="card">
+    <h3>PC へのキーストローク送信</h3>
+    <p>入力した文字や任意のキーバインドを、ペアリング済みの Mac のフォアグラウンドアプリへ送信。</p>
+  </div>
+
+  <div class="card">
+    <h3>アプリ起動ランチャー</h3>
+    <p>iPhone から Mac 上の任意アプリを直接フォアグラウンドに呼び出し。</p>
+  </div>
+
+  <h2>接続方式</h2>
+  <ul>
+    <li><strong>屋内 (Wi-Fi あり):</strong> MultipeerConnectivity (Bonjour) 経由のローカルネットワーク</li>
+    <li><strong>屋外 (Wi-Fi なし):</strong> Bluetooth Low Energy + L2CAP CoC</li>
+  </ul>
+  <p>
+    通信はすべて ECDH 鍵交換と AEAD (ChaCha20-Poly1305) によるエンドツーエンド暗号化。広告 ID・解析・端末識別子は一切取得しません。詳細は <a href="./privacy-policy.html">プライバシーポリシー</a> を参照してください。
+  </p>
+
+  <h2>動作環境</h2>
+  <ul>
+    <li>iOS 18 以上 (iPhone)</li>
+    <li>macOS 15 以上 (Mac コンパニオン)</li>
+  </ul>
+
+  <div class="links">
+    <a class="primary" href="./privacy-policy.html">プライバシーポリシー</a>
+    <a href="https://github.com/yoshinag/mono_flick_docs/issues">お問い合わせ (GitHub Issues)</a>
+  </div>
+</section>
+
+<div class="lang-divider">ENGLISH</div>
+
+<section lang="en">
+  <p>
+    <strong>MonoFlick</strong> is a tool that lets you type into the foreground app on your PC using only your left hand on an iPhone — for moments when your right hand is occupied. It consists of an iOS app and a macOS companion app.
+  </p>
+
+  <h2>Features</h2>
+
+  <div class="card">
+    <h3>One-handed flick input</h3>
+    <p>A flick keyboard tuned for thumb-only Japanese input while holding the iPhone in your left hand.</p>
+  </div>
+
+  <div class="card">
+    <h3>Keystrokes to your PC</h3>
+    <p>Send typed characters and custom keybinds to the foreground app on a paired Mac.</p>
+  </div>
+
+  <div class="card">
+    <h3>App launcher</h3>
+    <p>Bring any app on your Mac to the foreground from your iPhone.</p>
+  </div>
+
+  <h2>Connectivity</h2>
+  <ul>
+    <li><strong>Indoors (Wi-Fi):</strong> local network via MultipeerConnectivity (Bonjour)</li>
+    <li><strong>Outdoors (no Wi-Fi):</strong> Bluetooth Low Energy with L2CAP CoC</li>
+  </ul>
+  <p>
+    All traffic is end-to-end encrypted using ECDH key exchange and AEAD (ChaCha20-Poly1305). No advertising IDs, analytics, or device identifiers are collected. See the <a href="./privacy-policy.html">Privacy Policy</a> for details.
+  </p>
+
+  <h2>Requirements</h2>
+  <ul>
+    <li>iOS 18 or later (iPhone)</li>
+    <li>macOS 15 or later (Mac companion)</li>
+  </ul>
+
+  <div class="links">
+    <a class="primary" href="./privacy-policy.html">Privacy Policy</a>
+    <a href="https://github.com/yoshinag/mono_flick_docs/issues">Contact (GitHub Issues)</a>
+  </div>
+</section>
+
+<footer>
+  &copy; 2026 MonoFlick
+</footer>
+
+</div>
+</body>
+</html>
