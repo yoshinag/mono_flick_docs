@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MonoFlick — 左手の iPhone だけで PC に文字入力</title>
-<meta name="description" content="右手がふさがった PC 作業中に、左手の iPhone だけで PC のフォアグラウンドアプリへ文字入力するためのツール。">
+<meta name="description" content="右手がふさがった PC 作業中に、左手の iPhone だけで PC のフォアグラウンドアプリへ文字入力するためのツール。iOS + macOS コンパニオン構成、解析・広告ゼロ。">
 <meta name="theme-color" content="#0a84ff">
 <meta property="og:title" content="MonoFlick">
 <meta property="og:description" content="左手の iPhone だけで PC に文字入力。iOS + macOS コンパニオン構成。">
@@ -13,20 +13,26 @@
 <style>
   :root {
     --bg: #ffffff;
+    --bg-soft: #f7f7f9;
     --fg: #1a1a1a;
     --muted: #6a6a6a;
     --border: #e3e3e6;
     --accent: #0a84ff;
-    --card: #f7f7f9;
+    --accent-soft: rgba(10, 132, 255, 0.08);
+    --card: #ffffff;
+    --shadow: 0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.04);
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #14151a;
+      --bg-soft: #1c1d22;
       --fg: #f0f0f3;
       --muted: #9a9aa1;
       --border: #2a2b31;
       --accent: #4ca5ff;
+      --accent-soft: rgba(76, 165, 255, 0.12);
       --card: #1c1d22;
+      --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 8px 24px rgba(0,0,0,0.25);
     }
   }
   * { box-sizing: border-box; }
@@ -39,204 +45,475 @@
     line-height: 1.7;
     -webkit-font-smoothing: antialiased;
   }
-  .wrap {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 56px 24px 80px;
-  }
-  header {
-    text-align: center;
-    margin-bottom: 48px;
-  }
-  h1 {
-    font-size: 2.4rem;
-    margin: 0 0 8px;
-    letter-spacing: -0.02em;
-  }
-  .tagline {
-    color: var(--muted);
-    font-size: 1.05rem;
-    margin: 0;
-  }
-  h2 {
-    font-size: 1.3rem;
-    margin: 40px 0 12px;
-    letter-spacing: -0.01em;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 8px;
-  }
-  p { margin: 0 0 14px; }
-  ul {
-    padding-left: 1.4em;
-    margin: 0 0 14px;
-  }
-  li { margin: 4px 0; }
   a {
     color: var(--accent);
     text-decoration: none;
   }
   a:hover { text-decoration: underline; }
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* ===== Nav ===== */
+  .nav {
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: saturate(180%) blur(10px);
+    -webkit-backdrop-filter: saturate(180%) blur(10px);
+  }
+  .nav-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.95rem;
+  }
+  .nav-brand {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--fg);
+  }
+  .nav-links a {
+    margin-left: 20px;
+    color: var(--muted);
+  }
+  .nav-links a:hover { color: var(--fg); }
+
+  /* ===== Container ===== */
+  .wrap {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+  section {
+    padding: 72px 0;
+  }
+  section + section { border-top: 1px solid var(--border); }
+
+  /* ===== Hero ===== */
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
+    padding-top: 80px;
+    padding-bottom: 96px;
+  }
+  .hero-text h1 {
+    font-size: 2.8rem;
+    margin: 0 0 16px;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .hero-text .lead {
+    font-size: 1.15rem;
+    color: var(--muted);
+    margin: 0 0 28px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    letter-spacing: 0.02em;
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .btn {
+    display: inline-block;
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    color: var(--fg);
+    background: var(--card);
+    transition: transform 0.06s ease, box-shadow 0.15s ease;
+  }
+  .btn:hover { text-decoration: none; box-shadow: var(--shadow); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .hero-img {
+    text-align: center;
+  }
+  .hero-img img {
+    margin: 0 auto;
+    max-width: 420px;
+  }
+
+  /* ===== Section heading ===== */
+  .section-head {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .section-head .eyebrow {
+    display: inline-block;
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-head h2 {
+    font-size: 2rem;
+    margin: 0 0 8px;
+    letter-spacing: -0.02em;
+  }
+  .section-head p {
+    color: var(--muted);
+    margin: 0;
+  }
+
+  /* ===== Card grid ===== */
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
   .card {
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 18px 22px;
-    margin: 12px 0;
+    border-radius: 16px;
+    padding: 28px 24px;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .card img {
+    margin: 0 auto 16px;
+    max-width: 180px;
+    height: 160px;
+    object-fit: contain;
   }
   .card h3 {
-    margin: 0 0 6px;
-    font-size: 1rem;
+    margin: 0 0 8px;
+    font-size: 1.1rem;
+    letter-spacing: -0.01em;
   }
   .card p {
     margin: 0;
     color: var(--muted);
     font-size: 0.95rem;
   }
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 24px;
+
+  /* ===== Connectivity ===== */
+  .connect {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
   }
-  .links a {
-    display: inline-block;
-    padding: 10px 18px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    font-size: 0.95rem;
+  .connect-img img { max-width: 380px; margin: 0 auto; }
+  .connect h2 {
+    font-size: 1.8rem;
+    margin: 0 0 16px;
+    letter-spacing: -0.02em;
   }
-  .links a.primary {
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent);
+  .connect ul {
+    padding-left: 1.2em;
+    margin: 0 0 16px;
   }
-  footer {
-    margin-top: 64px;
-    padding-top: 24px;
-    border-top: 1px solid var(--border);
+  .connect li { margin: 6px 0; }
+  .connect .note {
     color: var(--muted);
-    font-size: 0.85rem;
-    text-align: center;
+    font-size: 0.9rem;
   }
-  .lang-divider {
-    margin: 64px 0 24px;
-    text-align: center;
+
+  /* ===== Privacy ===== */
+  .privacy {
+    background: var(--bg-soft);
+    border-radius: 20px;
+    padding: 48px 40px;
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 40px;
+    align-items: center;
+  }
+  .privacy img { max-width: 200px; margin: 0 auto; }
+  .privacy h2 {
+    font-size: 1.8rem;
+    margin: 0 0 12px;
+    letter-spacing: -0.02em;
+  }
+  .privacy ul {
+    padding-left: 1.2em;
+    margin: 0 0 16px;
+  }
+  .privacy li { margin: 4px 0; }
+
+  /* ===== Requirements ===== */
+  .req {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .req .card { padding: 24px; }
+  .req .card .label {
+    font-size: 0.8rem;
     color: var(--muted);
-    font-size: 0.85rem;
+    text-transform: uppercase;
     letter-spacing: 0.1em;
+    margin-bottom: 4px;
   }
-  .lang-divider::before,
-  .lang-divider::after {
-    content: "";
-    display: inline-block;
-    width: 60px;
-    height: 1px;
-    background: var(--border);
-    vertical-align: middle;
-    margin: 0 12px;
+  .req .card .value {
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  /* ===== English summary ===== */
+  .en-summary {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.95rem;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .en-summary h2 {
+    color: var(--fg);
+    font-size: 1.4rem;
+    margin: 0 0 12px;
+    letter-spacing: -0.01em;
+  }
+
+  /* ===== Footer ===== */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  footer a { color: var(--muted); }
+  footer .credit {
+    margin-top: 8px;
+    font-size: 0.8rem;
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 760px) {
+    .hero {
+      grid-template-columns: 1fr;
+      gap: 32px;
+      padding-top: 48px;
+      padding-bottom: 56px;
+      text-align: center;
+    }
+    .hero-text h1 { font-size: 2.1rem; }
+    .hero-img { order: -1; }
+    .hero-img img { max-width: 280px; }
+    .cta { justify-content: center; }
+    section { padding: 56px 0; }
+    .grid-3 { grid-template-columns: 1fr; }
+    .connect { grid-template-columns: 1fr; gap: 32px; text-align: center; }
+    .privacy { grid-template-columns: 1fr; text-align: center; padding: 32px 24px; }
+    .req { grid-template-columns: 1fr; }
+    .section-head h2 { font-size: 1.6rem; }
+    .nav-links a { margin-left: 12px; font-size: 0.85rem; }
   }
 </style>
 </head>
 <body>
-<div class="wrap">
 
-<header>
-  <h1>MonoFlick</h1>
-  <p class="tagline">左手の iPhone だけで PC に文字入力</p>
-</header>
-
-<section lang="ja">
-  <p>
-    <strong>MonoFlick</strong> は、右手がふさがった PC 作業中に、左手の iPhone だけで PC のフォアグラウンドアプリへ文字入力するためのツールです。iOS アプリと Mac コンパニオンアプリの 2 つで構成されます。
-  </p>
-
-  <h2>主な機能</h2>
-
-  <div class="card">
-    <h3>片手フリック入力</h3>
-    <p>iPhone を左手で持ったまま、親指 1 本で日本語入力できるよう調整したフリックキーボード。</p>
+<nav class="nav">
+  <div class="nav-inner">
+    <span class="nav-brand">MonoFlick</span>
+    <div class="nav-links">
+      <a href="#features">機能</a>
+      <a href="#connect">接続</a>
+      <a href="#privacy">プライバシー</a>
+      <a href="./privacy-policy.html">ポリシー</a>
+    </div>
   </div>
+</nav>
 
-  <div class="card">
-    <h3>PC へのキーストローク送信</h3>
-    <p>入力した文字や任意のキーバインドを、ペアリング済みの Mac のフォアグラウンドアプリへ送信。</p>
+<!-- ===================== HERO ===================== -->
+<section class="hero wrap">
+  <div class="hero-text">
+    <span class="badge">iOS 18+ / macOS 15+</span>
+    <h1>左手の iPhone だけで、<br>PC に文字入力。</h1>
+    <p class="lead">
+      右手がふさがった PC 作業中でも、iPhone のフリックだけで Mac のフォアグラウンドアプリへ文字を送信。
+      コーヒーを持っていても、子どもを抱っこしていても、横になっていても。
+    </p>
+    <div class="cta">
+      <a class="btn primary" href="#features">機能を見る</a>
+      <a class="btn" href="./privacy-policy.html">プライバシーポリシー</a>
+    </div>
   </div>
-
-  <div class="card">
-    <h3>アプリ起動ランチャー</h3>
-    <p>iPhone から Mac 上の任意アプリを直接フォアグラウンドに呼び出し。</p>
-  </div>
-
-  <h2>接続方式</h2>
-  <ul>
-    <li><strong>屋内 (Wi-Fi あり):</strong> MultipeerConnectivity (Bonjour) 経由のローカルネットワーク</li>
-    <li><strong>屋外 (Wi-Fi なし):</strong> Bluetooth Low Energy + L2CAP CoC</li>
-  </ul>
-  <p>
-    通信はすべて ECDH 鍵交換と AEAD (ChaCha20-Poly1305) によるエンドツーエンド暗号化。広告 ID・解析・端末識別子は一切取得しません。詳細は <a href="./privacy-policy.html">プライバシーポリシー</a> を参照してください。
-  </p>
-
-  <h2>動作環境</h2>
-  <ul>
-    <li>iOS 18 以上 (iPhone)</li>
-    <li>macOS 15 以上 (Mac コンパニオン)</li>
-  </ul>
-
-  <div class="links">
-    <a class="primary" href="./privacy-policy.html">プライバシーポリシー</a>
-    <a href="https://github.com/yoshinag/mono_flick_docs/issues">お問い合わせ (GitHub Issues)</a>
+  <div class="hero-img">
+    <!-- いらすとや: 「スマートフォン 片手」「フリック入力」 -->
+    <img src="./images/hero_one_hand.png" alt="片手でスマートフォンを操作する人">
   </div>
 </section>
 
-<div class="lang-divider">ENGLISH</div>
-
-<section lang="en">
-  <p>
-    <strong>MonoFlick</strong> is a tool that lets you type into the foreground app on your PC using only your left hand on an iPhone — for moments when your right hand is occupied. It consists of an iOS app and a macOS companion app.
-  </p>
-
-  <h2>Features</h2>
-
-  <div class="card">
-    <h3>One-handed flick input</h3>
-    <p>A flick keyboard tuned for thumb-only Japanese input while holding the iPhone in your left hand.</p>
+<!-- ===================== SCENARIOS ===================== -->
+<section id="scenarios">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">SCENARIOS</span>
+      <h2>こんな時、ありませんか？</h2>
+      <p>右手がふさがる「ながら作業」のすべてで、PC の入力を諦めなくていい。</p>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <!-- いらすとや: 「パソコン コーヒー」「ながら作業」 -->
+        <img src="./images/scenario_coffee.png" alt="片手にコーヒーを持ちながら PC に向かう人">
+        <h3>飲み物を持っている</h3>
+        <p>コーヒーやお弁当を持ったまま、PC でメッセージ返信や検索ワード入力。</p>
+      </div>
+      <div class="card">
+        <!-- いらすとや: 「抱っこ スマホ」「育児 スマートフォン」 -->
+        <img src="./images/scenario_baby.png" alt="赤ちゃんを抱っこしながらスマホを操作する人">
+        <h3>子どもを抱っこ中</h3>
+        <p>抱っこで右手が使えなくても、左手のフリックだけで PC を操作。</p>
+      </div>
+      <div class="card">
+        <!-- いらすとや: 「寝ながら スマホ」「ソファ パソコン」 -->
+        <img src="./images/scenario_lying.png" alt="ソファで横になりながらスマホを操作する人">
+        <h3>横になって作業</h3>
+        <p>ソファやベッドで横向き姿勢のまま、PC の入力欄を埋める。</p>
+      </div>
+    </div>
   </div>
+</section>
 
-  <div class="card">
-    <h3>Keystrokes to your PC</h3>
-    <p>Send typed characters and custom keybinds to the foreground app on a paired Mac.</p>
+<!-- ===================== FEATURES ===================== -->
+<section id="features">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">FEATURES</span>
+      <h2>MonoFlick ができること</h2>
+      <p>iPhone を「左手専用の PC 入力デバイス」に変える 3 つの機能。</p>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <!-- いらすとや: 「フリック入力」「スマホ 文字入力」 -->
+        <img src="./images/feature_flick.png" alt="フリック入力のイラスト">
+        <h3>片手フリック入力</h3>
+        <p>左手の親指 1 本で打てるよう調整された日本語フリックキーボード。</p>
+      </div>
+      <div class="card">
+        <!-- いらすとや: 「スマホ パソコン 連携」「リモート操作」 -->
+        <img src="./images/feature_pc_input.png" alt="スマホから PC にキー入力を送るイラスト">
+        <h3>PC へキー送信</h3>
+        <p>入力した文字や任意のキーバインドを Mac のフォアグラウンドアプリへ即時送信。</p>
+      </div>
+      <div class="card">
+        <!-- いらすとや: 「アプリ 起動」「ショートカット パソコン」 -->
+        <img src="./images/feature_launcher.png" alt="アプリ起動ランチャーのイラスト">
+        <h3>アプリ起動ランチャー</h3>
+        <p>Mac 上の任意アプリを iPhone からワンタップでフォアグラウンドに呼び出す。</p>
+      </div>
+    </div>
   </div>
+</section>
 
-  <div class="card">
-    <h3>App launcher</h3>
-    <p>Bring any app on your Mac to the foreground from your iPhone.</p>
+<!-- ===================== CONNECT ===================== -->
+<section id="connect">
+  <div class="wrap connect">
+    <div class="connect-img">
+      <!-- いらすとや: 「スマホ パソコン 連携」「Wi-Fi Bluetooth」 -->
+      <img src="./images/connect_phone_pc.png" alt="iPhone と Mac が接続されているイラスト">
+    </div>
+    <div>
+      <h2>屋内も屋外もシームレスに接続</h2>
+      <ul>
+        <li><strong>屋内 (Wi-Fi あり):</strong> MultipeerConnectivity (Bonjour) によるローカルネットワーク接続</li>
+        <li><strong>屋外 (Wi-Fi なし):</strong> Bluetooth Low Energy + L2CAP CoC</li>
+      </ul>
+      <p class="note">
+        2 つの経路が並走し、先に確立した方が active になります。通信は ECDH 鍵交換と
+        AEAD (ChaCha20-Poly1305) によるエンドツーエンド暗号化で、Apple 標準の CryptoKit を使用。
+      </p>
+    </div>
   </div>
+</section>
 
-  <h2>Connectivity</h2>
-  <ul>
-    <li><strong>Indoors (Wi-Fi):</strong> local network via MultipeerConnectivity (Bonjour)</li>
-    <li><strong>Outdoors (no Wi-Fi):</strong> Bluetooth Low Energy with L2CAP CoC</li>
-  </ul>
-  <p>
-    All traffic is end-to-end encrypted using ECDH key exchange and AEAD (ChaCha20-Poly1305). No advertising IDs, analytics, or device identifiers are collected. See the <a href="./privacy-policy.html">Privacy Policy</a> for details.
-  </p>
+<!-- ===================== PRIVACY ===================== -->
+<section id="privacy">
+  <div class="wrap">
+    <div class="privacy">
+      <div>
+        <!-- いらすとや: 「セキュリティ 鍵」「プライバシー 盾」 -->
+        <img src="./images/privacy_shield.png" alt="プライバシー保護のイラスト">
+      </div>
+      <div>
+        <h2>解析ゼロ・広告ゼロ・サーバゼロ</h2>
+        <ul>
+          <li>外部サーバへいかなる個人データも送信しません</li>
+          <li>広告 ID (IDFA) や端末識別子を取得しません</li>
+          <li>Firebase / Sentry / Crashlytics 等のサードパーティ SDK は導入していません</li>
+          <li>すべての通信は iPhone ↔ あなたの Mac の 2 点間のみ</li>
+        </ul>
+        <a class="btn" href="./privacy-policy.html">プライバシーポリシー全文を読む →</a>
+      </div>
+    </div>
+  </div>
+</section>
 
-  <h2>Requirements</h2>
-  <ul>
-    <li>iOS 18 or later (iPhone)</li>
-    <li>macOS 15 or later (Mac companion)</li>
-  </ul>
+<!-- ===================== REQUIREMENTS ===================== -->
+<section id="requirements">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">REQUIREMENTS</span>
+      <h2>動作環境</h2>
+    </div>
+    <div class="req">
+      <div class="card">
+        <div class="label">iOS App</div>
+        <div class="value">iPhone / iOS 18+</div>
+      </div>
+      <div class="card">
+        <div class="label">Mac Companion</div>
+        <div class="value">macOS 15+</div>
+      </div>
+    </div>
+  </div>
+</section>
 
-  <div class="links">
-    <a class="primary" href="./privacy-policy.html">Privacy Policy</a>
-    <a href="https://github.com/yoshinag/mono_flick_docs/issues">Contact (GitHub Issues)</a>
+<!-- ===================== ENGLISH ===================== -->
+<section id="english">
+  <div class="wrap en-summary">
+    <h2>In English</h2>
+    <p>
+      <strong>MonoFlick</strong> lets you type into the foreground app on your Mac using only your left hand on an iPhone —
+      for moments when your right hand is occupied. End-to-end encrypted via Wi-Fi or Bluetooth.
+      No analytics, no advertising IDs, no servers. See the <a href="./privacy-policy.html">Privacy Policy</a> for details.
+    </p>
   </div>
 </section>
 
 <footer>
-  &copy; 2026 MonoFlick
+  <div>
+    <a href="./privacy-policy.html">Privacy Policy</a>
+    &nbsp;·&nbsp;
+    <a href="https://github.com/yoshinag/mono_flick_docs/issues">Contact (GitHub Issues)</a>
+  </div>
+  <div class="credit">
+    イラスト: <a href="https://www.irasutoya.com" rel="noopener">いらすとや</a>
+  </div>
+  <div style="margin-top: 8px;">&copy; 2026 MonoFlick</div>
 </footer>
 
-</div>
 </body>
 </html>
