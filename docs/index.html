@@ -9,7 +9,13 @@
 <meta property="og:title" content="MonoFlick">
 <meta property="og:description" content="左手の iPhone だけで PC に文字入力。iOS + macOS コンパニオン構成。">
 <meta property="og:type" content="website">
+<meta property="og:image" content="./icons/og-image.png">
 <meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="./icons/favicon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="./icons/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
 <style>
   /* Palette derived from MonoFlick app icon (tmp/monoflick_icon/icon_master.svg):
      background gradient #7A98A9 → #68889C, orange #E6781E, green #10B981. */
@@ -93,9 +99,17 @@
     font-size: 0.95rem;
   }
   .nav-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
     font-weight: 700;
     letter-spacing: -0.01em;
     color: var(--on-bg);
+  }
+  .nav-brand img {
+    width: 28px;
+    height: 28px;
+    display: block;
   }
   .nav-links a {
     margin-left: 20px;
@@ -392,7 +406,10 @@
 
 <nav class="nav">
   <div class="nav-inner">
-    <span class="nav-brand">MonoFlick</span>
+    <span class="nav-brand">
+      <img src="./icons/favicon.svg" alt="" width="28" height="28">
+      MonoFlick
+    </span>
     <div class="nav-links">
       <a href="#features">機能</a>
       <a href="#connect">接続について</a>
